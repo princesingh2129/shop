@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purshottam Kiryana Store | Nangla Road</title>
+    <!-- Tailwind CSS v3 Production Script -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 font-sans">
+
+    <!-- Header -->
+    <header class="bg-emerald-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold">Purshottam Kiryana Store</h1>
+                <p class="text-xs text-emerald-100">Nangla Road | Ph: 8178228127</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('shop')" id="shopBtn" class="bg-emerald-700 px-3 py-1.5 rounded text-sm font-medium transition">Store</button>
+                <button onclick="openOwnerModal()" id="adminBtn" class="bg-emerald-800 px-3 py-1.5 rounded text-sm font-medium transition">Owner Panel</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 pb-24">
+        <!-- SHOP VIEW -->
+        <div id="shopView">
+            <div class="mb-4 bg-amber-50 border border-amber-200 p-3 rounded-lg text-sm text-amber-800 shadow-sm">
+                📢 <strong>Notice:</strong> Online payment available nahi hai. Payment delivery par Cash ya UPI se hogi! Minimum order: ₹150.
+            </div>
+
+            <!-- Product Search Bar -->
+            <div class="mb-4">
+                <input type="text" id="searchBox" oninput="filterProducts()" placeholder="🔍 Saamaan khojein (Jaise: Atta, Oil, Salt)..." class="w-full p-3 border rounded-xl text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <!-- Product Grid -->
+            <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <!-- Products will load here dynamically -->
+            </div>
+        </div>
+
+        <!-- OWNER PANEL -->
+        <div id="adminView" class="hidden">
+            <div class="bg-white p-4 rounded-xl shadow-sm border mb-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-3" id="formTitle">📦 Naya Saamaan Jodein (Owner: 8178228127)</h2>
+                <form id="addProductForm" onsubmit="saveProductData(event)" class="space-y-3">
+                    <input type="hidden" id="editProductId">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Item Naam aur Size (Jaise: Fortune Oil 1L ya Atta 5kg)</label>
+                        <input type="text" id="pName" required class="w-full p-2 border rounded text-sm" placeholder="Fortune Oil 1L">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">MRP (₹)</label>
+                            <input type="number" id="pMrp" required class="w-full p-2 border rounded text-sm" placeholder="140">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Selling Rate (₹)</label>
+                            <input type="number" id="pPrice" required class="w-full p-2 border rounded text-sm" placeholder="130">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Photo (Camera ya Gallery se)</label>
+                        <input type="file" id="pImageFile" accept="image/*" capture="environment" class="w-full p-2 border rounded text-sm bg-slate-50 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" id="submitBtn" class="flex-1 bg-emerald-600 text-white py-2 rounded font-medium text-sm">Saamaan List me Jodein</button>
+                        <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden bg-slate-200 text-slate-700 px-4 py-2 rounded font-medium text-sm">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-3">Mauvuda Products Manage Karein</h3>
+            <div id="adminProductList" class="space-y-2">
+                <!-- Admin items list -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Cart Floating Bar -->
+    <div id="cartBar" class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg p-3 hidden z-40">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div>
+                <span class="text-xs text-slate-500 block">Total Items: <span id="cartCount">0</span></span>
+                <span class="text-base font-bold text-slate-800">Total: ₹<span id="cartTotal">0</span></span>
+            </div>
+            <button onclick="openCheckoutModal()" class="bg-emerald-600 text-white px-5 py-2 rounded-lg font-bold text-sm shadow">WhatsApp par Order Bhejein 🚀</button>
+        </div>
+    </div>
+
+    <!-- Owner Login Modal (Hidden PIN) -->
+    <div id="ownerModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-xs w-full p-5 space-y-4 shadow-xl">
+            <h3 class="text-md font-bold text-slate-800 text-center">🔐 Owner PIN Dalein</h3>
+            <div>
+                <input type="password" id="ownerPinInput" maxlength="6" class="w-full p-3 border rounded text-center text-lg tracking-widest" placeholder="••••">
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeOwnerModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded text-sm font-medium">Radd Karein</button>
+                <button onclick="verifyOwnerPin()" class="flex-1 bg-emerald-600 text-white py-2 rounded text-sm font-medium">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal with Customer Details -->
+    <div id="checkoutModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+            <h3 class="text-lg font-bold text-slate-800">👤 Customer Details</h3>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Aapka Naam</label>
+                <input type="text" id="custName" class="w-full p-2 border rounded text-sm" placeholder="Apna naam likhein">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Number (WhatsApp wala)</label>
+                <input type="tel" id="custPhone" maxlength="10" class="w-full p-2 border rounded text-sm" placeholder="10-digit mobile number">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pata (Address & Nangla Road Landmark)</label>
+                <textarea id="custAddress" class="w-full p-2 border rounded text-sm" rows="2" placeholder="Ghar ka pata ya landmark"></textarea>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeCheckoutModal()" class="flex-1 bg-slate-200 text-slate-700 py-2 rounded text-sm font-medium">Radd Karein</button>
+                <button onclick="sendWhatsAppOrder()" class="flex-1 bg-emerald-600 text-white py-2 rounded text-sm font-medium">Order Bhejein</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Initial Products Database
+        let products = JSON.parse(localStorage.getItem('pk_products')) || [
+            { id: 1, name: "Aashirvaad Atta 10kg", mrp: 420, price: 395, stock: true, img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300" },
+            { id: 2, name: "Fortune Refined Oil 1L", mrp: 145, price: 135, stock: true, img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300" },
+            { id: 3, name: "Tata Salt 1kg", mrp: 28, price: 26, stock: true, img: "https://images.unsplash.com/photo-1518110992332-d945511440f9?w=300" }
+        ];
+
+        let cart = {};
+
+        function saveProducts() {
+            localStorage.setItem('pk_products', JSON.stringify(products));
+            renderShop();
+            renderAdminList();
+        }
+
+        function switchTab(tab) {
+            if(tab === 'shop') {
+                document.getElementById('shopView').classList.remove('hidden');
+                document.getElementById('adminView').classList.add('hidden');
+                document.getElementById('shopBtn').classList.add('bg-emerald-700');
+                document.getElementById('adminBtn').classList.remove('bg-emerald-700');
+            }
+        }
+
+        function openOwnerModal() {
+            document.getElementById('ownerPinInput').value = '';
+            document.getElementById('ownerModal').classList.remove('hidden');
+        }
+
+        function closeOwnerModal() {
+            document.getElementById('ownerModal').classList.add('hidden');
+        }
+
+        function verifyOwnerPin() {
+            let pin = document.getElementById('ownerPinInput').value;
+            if(pin === "8127") {
+                closeOwnerModal();
+                document.getElementById('shopView').classList.add('hidden');
+                document.getElementById('adminView').classList.remove('hidden');
+                document.getElementById('adminBtn').classList.add('bg-emerald-700');
+                document.getElementById('shopBtn').classList.remove('bg-emerald-700');
+                renderAdminList();
+            } else {
+                alert("Galat PIN!");
+                document.getElementById('ownerPinInput').value = '';
+            }
+        }
+
+        function renderShop(filterText = '') {
+            let grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+            
+            let filtered = products.filter(p => p.name.toLowerCase().includes(filterText.toLowerCase()));
+
+            if(filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">Koi saamaan nahi mila!</div>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                let qty = cart[p.id] || 0;
+                let stockButtonHtml = p.stock ? 
+                    (qty === 0 ? 
+                    `<button onclick="updateCart(${p.id}, 1)" class="w-full bg-emerald-50 text-emerald-700 border border-emerald-200 py-1.5 rounded text-xs font-bold">+ Cart me Jodein</button>` :
+                    `<div class="flex items-center justify-between bg-emerald-600 text-white rounded p-1">
+                        <button onclick="updateCart(${p.id}, -1)" class="px-2 font-bold">-</button>
+                        <span class="text-xs font-bold">${qty}</span>
+                        <button onclick="updateCart(${p.id}, 1)" class="px-2 font-bold">+</button>
+                    </div>`) : 
+                    `<span class="block text-center text-xs text-red-500 font-semibold bg-red-50 py-1.5 rounded">Out of Stock</span>`;
+
+                grid.innerHTML += `
+                    <div class="bg-white border rounded-xl p-3 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <img src="${p.img || 'https://via.placeholder.com/150'}" class="w-full h-28 object-cover rounded-lg mb-2 bg-slate-100" alt="">
+                            <h4 class="font-semibold text-slate-800 text-sm mb-1">${p.name}</h4>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xs text-slate-400 line-through">₹${p.mrp}</span>
+                                <span class="text-emerald-700 font-bold text-sm">₹${p.price}</span>
+                            </div>
+                        </div>
+                        <div>
+                            ${stockButtonHtml}
+                        </div>
+                    </div>
+                `;
+            });
+            updateCartBar();
+        }
+
+        function filterProducts() {
+            let query = document.getElementById('searchBox').value;
+            renderShop(query);
+        }
+
+        function updateCart(id, change) {
+            cart[id] = (cart[id] || 0) + change;
+            if(cart[id] <= 0) delete cart[id];
+            renderShop(document.getElementById('searchBox').value);
+        }
+
+        function updateCartBar() {
+            let count = 0, total = 0;
+            for(let id in cart) {
+                let p = products.find(item => item.id == id);
+                if(p) {
+                    count += cart[id];
+                    total += p.price * cart[id];
+                }
+            }
+            document.getElementById('cartCount').innerText = count;
+            document.getElementById('cartTotal').innerText = total;
+            let bar = document.getElementById('cartBar');
+            if(count > 0) bar.classList.remove('hidden');
+            else bar.classList.add('hidden');
+        }
+
+        function openCheckoutModal() {
+            document.getElementById('checkoutModal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+        }
+
+        function sendWhatsAppOrder() {
+            let name = document.getElementById('custName').value.trim();
+            let phone = document.getElementById('custPhone').value.trim();
+            let address = document.getElementById('custAddress').value.trim();
+
+            if(!name || !phone || !address) {
+                alert("Kripya apna naam, mobile number aur pata sabhi bhariye!");
+                return;
+            }
+
+            if(phone.length < 10) {
+                alert("Kripya sahi 10-digit mobile number bhariye!");
+                return;
+            }
+
+            let msg = `🛍️ *Naya Order - Purshottam Kiryana Store*\n\n*Naam:* ${name}\n*Mobile:* ${phone}\n*Pata:* ${address}\n\n*Saamaan List:*\n`;
+            let total = 0;
+            for(let id in cart) {
+                let p = products.find(item => item.id == id);
+                let sub = p.price * cart[id];
+                total += sub;
+                msg += `- ${p.name} x ${cart[id]} = ₹${sub}\n`;
+            }
+            msg += `\n*Total Amount: ₹${total}*\n(Payment: Cash / UPI on Delivery)`;
+
+            let url = `https://wa.me/918178228127?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        function saveProductData(e) {
+            e.preventDefault();
+            let editId = document.getElementById('editProductId').value;
+            let name = document.getElementById('pName').value;
+            let mrp = parseFloat(document.getElementById('pMrp').value);
+            let price = parseFloat(document.getElementById('pPrice').value);
+            let fileInput = document.getElementById('pImageFile');
+
+            let updateObj = { name, mrp, price };
+
+            let processSave = (imgData) => {
+                if(imgData) updateObj.img = imgData;
+
+                if(editId) {
+                    let p = products.find(item => item.id == editId);
+                    if(p) {
+                        p.name = updateObj.name;
+                        p.mrp = updateObj.mrp;
+                        p.price = updateObj.price;
+                        if(updateObj.img) p.img = updateObj.img;
+                    }
+                    alert("Saamaan successfully update ho gaya!");
+                } else {
+                    updateObj.id = Date.now();
+                    updateObj.stock = true;
+                    if(!updateObj.img) updateObj.img = "https://via.placeholder.com/150";
+                    products.push(updateObj);
+                    alert("Naya saamaan successfully add ho gaya!");
+                }
+                saveProducts();
+                resetForm();
+            };
+
+            if(fileInput.files && fileInput.files[0]) {
+                let reader = new FileReader();
+                reader.onload = function(event) {
+                    processSave(event.target.result);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                processSave(null);
+            }
+        }
+
+        function editProduct(id) {
+            let p = products.find(item => item.id == id);
+            if(p) {
+                document.getElementById('editProductId').value = p.id;
+                document.getElementById('pName').value = p.name;
+                document.getElementById('pMrp').value = p.mrp;
+                document.getElementById('pPrice').value = p.price;
+                
+                document.getElementById('formTitle').innerText = "✏️ Saamaan Edit Karein";
+                document.getElementById('submitBtn').innerText = "Badlav Save Karein";
+                document.getElementById('cancelEditBtn').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('addProductForm').reset();
+            document.getElementById('editProductId').value = '';
+            document.getElementById('formTitle').innerText = "📦 Naya Saamaan Jodein (Owner: 8178228127)";
+            document.getElementById('submitBtn').innerText = "Saamaan List me Jodein";
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function toggleStock(id) {
+            let p = products.find(item => item.id == id);
+            if(p) {
+                p.stock = !p.stock;
+                saveProducts();
+            }
+        }
+
+        function deleteProduct(id) {
+            if(confirm("Kya aap ye item delete karna chahte hain?")) {
+                products = products.filter(item => item.id != id);
+                saveProducts();
+            }
+        }
+
+        function renderAdminList() {
+            let list = document.getElementById('adminProductList');
+            list.innerHTML = '';
+            products.forEach(p => {
+                list.innerHTML += `
+                    <div class="bg-white p-3 rounded-lg border flex justify-between items-center text-sm shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <img src="${p.img}" class="w-10 h-10 object-cover rounded" alt="">
+                            <div>
+                                <p class="font-bold text-slate-800">${p.name}</p>
+                                <p class="text-xs text-slate-500">MRP: ₹${p.mrp} | Rate: <strong class="text-emerald-600">₹${p.price}</strong></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 items-center">
+                            <button onclick="editProduct(${p.id})" class="bg-blue-50 text-blue-600 px-2.5 py-1 rounded text-xs font-semibold">Edit</button>
+                            <button onclick="toggleStock(${p.id})" class="px-2.5 py-1 rounded text-xs font-semibold ${p.stock ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                                ${p.stock ? 'In Stock' : 'Out of Stock'}
+                            </button>
+                            <button onclick="deleteProduct(${p.id})" class="text-red-500 font-bold px-2 py-1 text-xs">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Initial render on load
+        renderShop();
+    </script>
+</body>
+</html>
